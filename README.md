@@ -80,3 +80,5 @@ Before backing up the whole directory, the user should run `pre-backup-all.sh` s
 
 Once the backup is complete, the user should run `post-backup-all.sh` script to restore the normal functionality.
 
+Stacks that aren't deployed are skipped, and one failing stack doesn't stop the others. `post-backup-all.sh` reports failures to Gotify if there is a `backup.env` (copy `backup.env.sample`). A failed database dump leaves the previous one in place, so check the date of `dump.sql.gz` before relying on it.
+

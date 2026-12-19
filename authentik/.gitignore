@@ -2,3 +2,5 @@
 data
 certs
 custom-templates
+dump.sql.gz
+dump.sql.gz.tmp

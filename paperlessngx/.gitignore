@@ -3,4 +3,5 @@ media
 export
 consume
 dump.sql.gz
+dump.sql.gz.tmp
 .env
