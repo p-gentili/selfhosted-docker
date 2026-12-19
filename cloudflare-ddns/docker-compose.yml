@@ -1,11 +1,18 @@
-version: '2'
 services:
   cloudflare-ddns:
-    image: oznu/cloudflare-ddns:latest
+    image: favonia/cloudflare-ddns:1
     container_name: cloudflare-ddns
     restart: always
+    # It only makes outgoing requests, so it needs no root, capabilities or
+    # writable files.
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [all]
+    security_opt: [no-new-privileges:true]
     environment:
-      - API_KEY=${ENV_API_KEY}
-      - ZONE=${ENV_ZONE}
-      - SUBDOMAIN=${ENV_SUBDOMAIN}
+      - CLOUDFLARE_API_TOKEN=${ENV_API_KEY}
+      - DOMAINS=${ENV_SUBDOMAIN}.${ENV_ZONE}
+      # Only used when creating a record. Existing ones keep their setting.
       - PROXIED=${ENV_PROXIED}
+      # Manage the A record only.
+      - IP6_PROVIDER=none
