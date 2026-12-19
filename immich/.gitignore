@@ -1,5 +1,8 @@
 .env
+cache
+docker-compose.upgrade.yml
 dump.sql.gz
 hwaccel.yml
 library
 postgres
+postgres.*
