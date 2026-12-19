@@ -13,7 +13,6 @@ graph TD
       adguard-home[AdGuard Home]
       cloudflare-ddns[CloudFlare DDNS]
       subgraph CaddyServices
-        vaultwarden[Vaultwarden]
         jellyfin[Jellyfin]
         silo[Silo]
         transmission[Transmission]
@@ -48,7 +47,6 @@ graph TD
   ddns --> portForwarding
   portForwarding --> caddy
   Router --DNS--> adguard-home
-  caddy --> vaultwarden
   caddy --> jellyfin
   caddy --> silo
   caddy --> opencloud
