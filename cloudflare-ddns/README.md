@@ -1,5 +1,13 @@
 # CloudFlare DDNS
-Small cron job to update my subdomain IP on CloudFlare DNS.
+Keeps my subdomain's `A` record on Cloudflare pointing at my current public IP.
 
-CloudFlare DDNS: [documentation](https://developers.cloudflare.com/dns/manage-dns-records/how-to/managing-dynamic-ip-addresses/)
-Docker image: [image](https://hub.docker.com/r/oznu/cloudflare-ddns/#!)
+Image: [favonia/cloudflare-ddns](https://github.com/favonia/cloudflare-ddns)
+
+## Setup
+Copy `.env.sample` to `.env` and set:
+- `ENV_API_KEY`: a Cloudflare [API token](https://dash.cloudflare.com/profile/api-tokens)
+  with the *Edit zone DNS* template, limited to your zone. The old global API key
+  doesn't work.
+- `ENV_ZONE` and `ENV_SUBDOMAIN`: the record to update, as
+  `ENV_SUBDOMAIN.ENV_ZONE`. Wildcards such as `*.home` work.
+- `ENV_PROXIED`: only applies when the record is first created.
