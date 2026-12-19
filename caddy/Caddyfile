@@ -146,6 +146,9 @@ collaboration.{$DOMAIN} {
 
 collabora.{$DOMAIN} {
 	reverse_proxy opencloud-collabora:9980 {
+		# Since 2.11 Caddy sends HTTPS backends their own address as Host.
+		# Collabora needs the public one.
+		header_up Host {hostport}
 		transport http {
 			tls_insecure_skip_verify
 		}
