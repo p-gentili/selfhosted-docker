@@ -24,7 +24,7 @@ OIDC / SSO identity provider for the other services in this repo.
 
 ## Upgrading
 
-`AUTHENTIK_TAG` is a `major.minor` tag (e.g. `2026.8`), so watchtower picks up
+`AUTHENTIK_TAG` is a `major.minor` tag (e.g. `2026.11`), so watchtower picks up
 patch releases but never moves to the next minor on its own. If authentik
 crash-loops with `exec format error`, upstream has pointed the tag at an
 arm64-only image (it happened to `2025.2`): pin the last good patch release
