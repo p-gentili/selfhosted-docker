@@ -25,8 +25,10 @@ graph TD
         kosync[KOReader Sync]
         agendav[AgenDAV]
         homeassistant[Home Assistant]
-        frigate[Frigate]
-        mosquitto[Mosquitto MQTT]
+        subgraph Cameras Network
+            frigate[Frigate]
+            mosquitto[Mosquitto MQTT]
+        end
         subgraph OpenCloud Network
             opencloud[OpenCloud]
             opencloud-collaboration[Collaboration WOPI]
