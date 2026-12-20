@@ -22,7 +22,7 @@ mkdir -p "$DIRNAME/data" "$DIRNAME/var"
 # AgenDAV publishes no image to any registry, so the source is cloned here and
 # built from ./src by docker compose, using upstream's own production
 # Dockerfile. Bump this to upgrade.
-AGENDAV_VERSION=3.3.1
+AGENDAV_VERSION=3.4.0
 SRC=$DIRNAME/src
 
 if [ ! -d "$SRC/.git" ]; then
@@ -87,10 +87,13 @@ for path in "$DIRNAME/data" "$DIRNAME/var" "$DIRNAME/settings.php"; do
     fi
 done
 
-# --build because there is no published image to pull: the compose file builds
-# upstream's Dockerfile from a pinned git tag.
+# Build because there is no published image to pull: the compose file builds
+# upstream's Dockerfile from a pinned git tag. --pull and --no-cache because
+# PHP, Apache and the Debian packages otherwise stay at whatever version was
+# cached by the last build, security fixes included.
+docker compose -f $COMPOSE build --pull --no-cache
 docker compose -f $COMPOSE down
-docker compose -f $COMPOSE up -d --build
+docker compose -f $COMPOSE up -d
 
 # Create or update the schema. The CLI exits 255 when config/settings.php is
 # missing, so this has to follow the render above.
