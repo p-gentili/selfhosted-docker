@@ -8,9 +8,17 @@ services:
       - /run/dbus:/run/dbus:ro
     restart: unless-stopped
     privileged: true
+    # cameras is how it reaches Frigate and Mosquitto. Keep it off cameras_web:
+    # Caddy would then also connect from an address that isn't in
+    # trusted_proxies, and Home Assistant would answer 400.
     networks:
-      - frontend
+      frontend:
+        gw_priority: 1
+      cameras:
 networks:
   frontend:
     name: frontend
+    external: true
+  cameras:
+    name: cameras
     external: true

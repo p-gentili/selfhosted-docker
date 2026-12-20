@@ -11,11 +11,11 @@ services:
       - ./config:/mosquitto/config/auth
       - ./data:/mosquitto/data
     # No published ports: Frigate and Home Assistant reach mosquitto:1883
-    # over the frontend network.
+    # over the cameras network.
     networks:
-      - frontend
+      - cameras
 
 networks:
-  frontend:
-    name: frontend
+  cameras:
+    name: cameras
     external: true
