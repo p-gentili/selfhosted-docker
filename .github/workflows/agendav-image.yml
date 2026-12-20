@@ -1,0 +1,46 @@
+name: AgenDAV image
+
+on:
+  schedule:
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: &paths
+      - agendav/build/**
+      - agendav/docker-compose.yml
+      - agendav/settings.template.php
+      - .github/workflows/agendav-image.yml
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/p-gentili/agendav
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          agendav/build/prepare.sh
+          docker build --pull -t "$IMAGE:latest" \
+            --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
+            agendav/build/src
+      - name: Test
+        run: agendav/build/smoke-test.sh "$IMAGE:latest"
+      - name: Publish
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          version=$(sed -n 's/^AGENDAV_VERSION=//p' agendav/build/prepare.sh)
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag "$IMAGE:latest" "$IMAGE:$version"
+          docker push "$IMAGE:$version"
+          docker push "$IMAGE:latest"

@@ -93,7 +93,7 @@ the image once with the environment flipped:
 docker run --rm -p 18080:80 -e AGENDAV_ENVIRONMENT=dev \
     -v "$PWD/settings.php:/app/config/settings.php:ro" \
     -v "$PWD/data:/app/database" -v "$PWD/var:/app/var" \
-    agendav-agendav:latest
+    ghcr.io/p-gentili/agendav:latest
 ```
 
 The trace is then rendered in the response body. Never leave the deployed
@@ -111,11 +111,10 @@ The href it returns is the UUID path AgenDAV will use.
 
 ## No published image
 
-AgenDAV publishes no container image to any registry. `init.sh` therefore
-shallow-clones a pinned tag into `./src` (gitignored) and `docker-compose.yml`
-builds [upstream's own production
-Dockerfile](https://github.com/agendav/agendav/blob/main/Dockerfile) from it,
-which costs a few minutes of composer and npm work on first run.
+AgenDAV publishes no container image to any registry. `build/prepare.sh`
+therefore shallow-clones a pinned tag into `build/src` (gitignored), and a GitHub
+workflow builds [upstream's own production
+Dockerfile](https://github.com/agendav/agendav/blob/main/Dockerfile) from it.
 
 ### Why a clone rather than a git build context
 
@@ -139,7 +138,7 @@ production one. Upstream CI only runs composer and npm, so the break shipped in
 chmod: cannot access '/app/var': No such file or directory
 ```
 
-Cloning lets `init.sh` recreate that one directory before building. The
+Cloning lets `prepare.sh` recreate that one directory before building. The
 alternative — inlining a patched copy of their Dockerfile — would mean
 silently tracking their build steps forever. If upstream repairs it, the
 `mkdir` simply becomes a no-op.
@@ -167,20 +166,22 @@ The build succeeds, so nothing looks wrong — but those 404, and **every icon
 in the UI renders broken**. The fullcalendar locales are missing too, so any
 non-English locale would fail as well.
 
-`init.sh` inserts the missing step into the cloned Dockerfile before building.
+`prepare.sh` inserts the missing step into the cloned Dockerfile before building.
 Both repairs are guarded: if upstream changes the line being patched,
-`init.sh` **fails loudly** rather than quietly producing broken icons again,
+it **fails loudly** rather than quietly producing broken icons again,
 and if upstream fixes it the patch becomes a no-op.
 
-Two further consequences:
+### Updates
 
-- **Watchtower will not update this container.** It only updates images pulled
-  from a registry. That is deliberate rather than unfortunate: upstream
-  describes itself as in maintenance mode, so updates should be a decision.
-- **Upgrading** means bumping `AGENDAV_VERSION` in `init.sh` and re-running it,
-  which re-checks out, rebuilds and re-applies migrations.
-- **Re-run `init.sh` regularly even without a new version.** PHP and Apache live
-  in the image, so their security fixes only arrive with a rebuild.
+`.github/workflows/agendav-image.yml` builds the image every Monday, checks that
+it serves the login page and icon fonts, and publishes it as
+`ghcr.io/p-gentili/agendav:latest`. Watchtower picks it up from there.
+
+- **New AgenDAV versions** arrive as a Renovate pull request that bumps
+  `AGENDAV_VERSION` in `build/prepare.sh`. Merging it publishes the new image.
+- **PHP, Apache and Debian fixes** arrive with the weekly build.
+- GitHub turns off scheduled workflows after 60 days without a commit to the
+  repo, and emails a warning first. Re-enable it under **Actions**.
 
 The unofficial `ghcr.io/nagimov/agendav-docker` image was considered and
 rejected: it pins AgenDAV 2.6.0, was last built in June 2025 on a
@@ -212,14 +213,14 @@ connection cannot collide with Doctrine's transactions) and cannot be
 overridden from configuration, so `settings.template.php` sets
 `session.handler = 'native'` to use PHP file sessions instead.
 
-Those session files live inside the container, so recreating it — which
-`init.sh` does on every run — logs you out. Expect to re-enter your username
+Those session files live inside the container, so recreating it — which every
+update does — logs you out. Expect to re-enter your username
 and app token after an upgrade.
 
 ### The database must be owned by www-data
 
-`init.sh` runs the migrations with `--user www-data`. The image declares no
-default user, so a plain `docker compose exec` runs them as **root**, creating
+The container runs the migrations as `www-data` when it starts. The image declares no
+default user, so a plain `docker compose exec` would run them as **root**, creating
 `agendav.sqlite` root-owned; Apache's workers can then read the database but
 not write it, and every request returns 500. The ownership check in `init.sh`
 inspects the *contents* of `data/` rather than just the directory, so a

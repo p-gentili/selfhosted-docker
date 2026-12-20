@@ -1,0 +1,15 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "enabledManagers": ["custom.regex"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "AgenDAV is built from source; every other image is updated by Watchtower",
+      "managerFilePatterns": ["/^agendav/build/prepare\\.sh$/"],
+      "matchStrings": ["AGENDAV_VERSION=(?<currentValue>\\S+)"],
+      "depNameTemplate": "agendav/agendav",
+      "datasourceTemplate": "github-releases"
+    }
+  ]
+}
