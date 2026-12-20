@@ -12,6 +12,9 @@ graph TD
       caddy[Caddy]
       adguard-home[AdGuard Home]
       cloudflare-ddns[CloudFlare DDNS]
+      dozzle[Dozzle]
+      samba[Samba]
+      watchtower[Watchtower]
       subgraph CaddyServices
         jellyfin[Jellyfin]
         silo[Silo]
@@ -20,10 +23,18 @@ graph TD
         jotty[Jotty]
         ghostfolio[Ghostfolio]
         freshrss[FreshRSS]
-        mealy[Mealy]
+        mealie[Mealie]
         changedetection[changedetection.io]
         kosync[KOReader Sync]
         agendav[AgenDAV]
+        authentik[Authentik]
+        audiobookshelf[Audiobookshelf]
+        calibre-web[Calibre-Web Automated]
+        gotify[Gotify]
+        komga[Komga]
+        paperless[Paperless-ngx]
+        syncthing[Syncthing]
+        wallos[Wallos]
         homeassistant[Home Assistant]
         subgraph Cameras Network
             frigate[Frigate]
@@ -58,10 +69,18 @@ graph TD
   caddy --> jotty
   caddy --> ghostfolio
   caddy --> freshrss
-  caddy --> mealy
+  caddy --> mealie
   caddy --> changedetection
   caddy --> kosync
   caddy --> agendav
+  caddy --> authentik
+  caddy --> audiobookshelf
+  caddy --> calibre-web
+  caddy --> gotify
+  caddy --> komga
+  caddy --> paperless
+  caddy --> syncthing
+  caddy --> wallos
   caddy --> homeassistant
   caddy --> frigate
   frigate --MQTT--> mosquitto
