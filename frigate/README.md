@@ -8,6 +8,20 @@ An NVR for the Tapo C210. It records the 2K stream, spots people on the
 Assistant over MQTT ([`../mosquitto`](../mosquitto)). The web UI is at
 `frigate.DOMAIN`, behind Frigate's own login.
 
+## Network
+
+Frigate answers without a login on port 5000 (full admin access) and port
+1984 (camera streams). It therefore stays off `frontend`, where every other app
+could reach them, and uses two networks of its own: `cameras`, shared with
+Home Assistant and Mosquitto, and `cameras_web`, shared only with Caddy.
+Create both before starting any of those stacks (`../init-all.sh` does this
+too):
+
+```
+docker network create cameras
+docker network create cameras_web
+```
+
 ## Recordings
 
 Recordings, clips and snapshots go to `/media/external/frigate`, outside

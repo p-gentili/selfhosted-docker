@@ -4,7 +4,9 @@ Official website: [https://www.home-assistant.io/](https://www.home-assistant.io
 Github: [https://github.com/home-assistant/core](https://github.com/home-assistant/core)
 
 The container runs on the `frontend` network and Caddy serves it at
-`assistant.DOMAIN` (already in `../caddy/Caddyfile`). It runs `privileged`
+`assistant.DOMAIN` (already in `../caddy/Caddyfile`). It also joins `cameras`
+to reach [`../frigate`](../frigate) and [`../mosquitto`](../mosquitto); create
+it with `docker network create cameras` if it doesn't exist. It runs `privileged`
 with `/run/dbus` mounted so that Home Assistant can reach the host's Bluetooth
 adapter.
 

@@ -33,13 +33,18 @@ services:
       - .env
       - path: .env.generated
         required: false
-    # Nothing is published on the host. Caddy reaches the UI on 8971, and
-    # Home Assistant reaches 8971 (API) and 8554 (RTSP restream) over the
-    # frontend network.
+    # Nothing is published on the host. Caddy reaches the UI on 8971 over
+    # cameras_web, and Home Assistant reaches 8971 (API) and 8554 (RTSP
+    # restream) over cameras. Keep Frigate off frontend: ports 5000 (full
+    # admin) and 1984 (camera streams) have no login.
     networks:
-      - frontend
+      - cameras
+      - cameras_web
 
 networks:
-  frontend:
-    name: frontend
+  cameras:
+    name: cameras
+    external: true
+  cameras_web:
+    name: cameras_web
     external: true

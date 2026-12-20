@@ -16,8 +16,15 @@ services:
     networks:
       frontend:
         ipv4_address: 172.18.0.24
+        # Keep the default route here, as with a single network.
+        gw_priority: 1
+      # Only for Frigate, which isn't on frontend.
+      cameras_web:
 
 networks:
   frontend:
     name: frontend
+    external: true
+  cameras_web:
+    name: cameras_web
     external: true
