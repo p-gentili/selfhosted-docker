@@ -41,6 +41,14 @@ AUTHENTIK_TAG=<next-version> docker compose up -d server worker   # wait for hea
 
 Then set the new `major.minor` in `.env` and in the compose default.
 
+## Backup and restore
+
+`pre-backup.sh` dumps the database to `dump.sql.gz`. It holds password hashes and
+the client secrets of every SSO app, so only its owner can read it.
+
+`init.sh` **deletes the database**, then restores that dump if there is one. Keep
+the same `.env`: Authentik needs its original `AUTHENTIK_SECRET_KEY`.
+
 ## Adding a service
 
 In Authentik admin, with `<app>` standing for the service's slug (e.g. `silo`):

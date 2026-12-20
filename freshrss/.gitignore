@@ -1,4 +1,5 @@
 .env
 dump.sql.gz
+dump.sql.gz.tmp
 data
 extension

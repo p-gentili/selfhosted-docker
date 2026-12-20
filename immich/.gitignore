@@ -2,6 +2,7 @@
 cache
 docker-compose.upgrade.yml
 dump.sql.gz
+dump.sql.gz.tmp
 hwaccel.yml
 library
 postgres
