@@ -179,6 +179,8 @@ Two further consequences:
   describes itself as in maintenance mode, so updates should be a decision.
 - **Upgrading** means bumping `AGENDAV_VERSION` in `init.sh` and re-running it,
   which re-checks out, rebuilds and re-applies migrations.
+- **Re-run `init.sh` regularly even without a new version.** PHP and Apache live
+  in the image, so their security fixes only arrive with a rebuild.
 
 The unofficial `ghcr.io/nagimov/agendav-docker` image was considered and
 rejected: it pins AgenDAV 2.6.0, was last built in June 2025 on a
