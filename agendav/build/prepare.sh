@@ -7,7 +7,7 @@ DIRNAME=$(dirname "$(realpath "$0")")
 # Clones AgenDAV into ./src and repairs its production Dockerfile, ready for
 # `docker build`. Run by .github/workflows/agendav-image.yml. Renovate bumps the
 # version below.
-AGENDAV_VERSION=3.4.0
+AGENDAV_VERSION=4.0.0
 SRC=$DIRNAME/src
 
 if [ ! -d "$SRC/.git" ]; then
