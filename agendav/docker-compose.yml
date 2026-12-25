@@ -1,8 +1,9 @@
 services:
   agendav:
-    # AgenDAV publishes no image, so .github/workflows/agendav-image.yml builds
-    # one from upstream's Dockerfile every week, which also picks up PHP, Apache
-    # and Debian security fixes. Watchtower then updates it like any other image.
+    # .github/workflows/agendav-image.yml builds this from upstream's Dockerfile
+    # every week, to pick up PHP, Apache and Debian security fixes; upstream's
+    # own image is only built for each release. Watchtower then updates it like
+    # any other image.
     image: ghcr.io/p-gentili/agendav:latest
     container_name: agendav
     restart: unless-stopped
@@ -17,6 +18,9 @@ services:
       # Upstream's Dockerfile already defaults to prod; set explicitly so a
       # future base-image change can't silently turn stack traces back on.
       AGENDAV_ENVIRONMENT: prod
+      # The image's entrypoint would run the migrations as root; the command
+      # above runs them as www-data instead.
+      AGENDAV_RUN_MIGRATIONS: "0"
     volumes:
       # Rendered from settings.template.php by init.sh. Carries the CSRF secret
       # and the session encryption key, so it is gitignored and mode 640.

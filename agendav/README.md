@@ -91,6 +91,7 @@ the image once with the environment flipped:
 
 ```bash
 docker run --rm -p 18080:80 -e AGENDAV_ENVIRONMENT=dev \
+    -e AGENDAV_RUN_MIGRATIONS=0 \
     -v "$PWD/settings.php:/app/config/settings.php:ro" \
     -v "$PWD/data:/app/database" -v "$PWD/var:/app/var" \
     ghcr.io/p-gentili/agendav:latest
@@ -109,72 +110,21 @@ curl -sS -X PROPFIND -u 'USERNAME:APP_TOKEN' -H 'Depth: 0' \
 
 The href it returns is the UUID path AgenDAV will use.
 
-## No published image
+## Our own image
 
-AgenDAV publishes no container image to any registry. `build/prepare.sh`
-therefore shallow-clones a pinned tag into `build/src` (gitignored), and a GitHub
-workflow builds [upstream's own production
-Dockerfile](https://github.com/agendav/agendav/blob/main/Dockerfile) from it.
+`build/prepare.sh` shallow-clones a pinned tag into `build/src` (gitignored),
+and a GitHub workflow builds [upstream's own production
+Dockerfile](https://github.com/agendav/agendav/blob/main/Dockerfile) from it,
+unmodified.
 
-### Why a clone rather than a git build context
-
-Docker can build straight from `https://github.com/agendav/agendav.git#3.3.1`,
-which would be tidier — but upstream's production Dockerfile **cannot build
-from a clean checkout**. It ends with:
-
-```dockerfile
-RUN chmod -R 750 /app/var /app/config
-```
-
-`var/` holds only generated files, and the `var/.gitkeep` that kept it in the
-repo was deleted in
-[ae1c3504](https://github.com/agendav/agendav/commit/ae1c3504) — a commit
-titled *"fix(docker): Ensure write access to var dir"*, which added
-`mkdir -p /app/var` to the **development** Dockerfile and missed the
-production one. Upstream CI only runs composer and npm, so the break shipped in
-3.3.0 and is still present on `main`:
-
-```
-chmod: cannot access '/app/var': No such file or directory
-```
-
-Cloning lets `prepare.sh` recreate that one directory before building. The
-alternative — inlining a patched copy of their Dockerfile — would mean
-silently tracking their build steps forever. If upstream repairs it, the
-`mkdir` simply becomes a no-op.
-
-### Missing icon fonts — a second bug in the same Dockerfile
-
-`package.json` defines the asset build as four steps:
-
-```
-build:assets = build:templates && build:copy && build:css && build:js
-```
-
-The production Dockerfile runs only three, **skipping `build:copy`**. That is
-the step which copies Font Awesome and Bootstrap glyphicon fonts out of
-`node_modules`, along with the fullcalendar locales and jquery-ui theme
-images. All of those paths are gitignored, so they exist nowhere else in a
-checkout, and the compiled CSS then asks for files that were never created:
-
-```
-url('../../font/fa/fontawesome-webfont.woff2?v=4.2.0')
-url("../../font/bootstrap/glyphicons-halflings-regular.woff2")
-```
-
-The build succeeds, so nothing looks wrong — but those 404, and **every icon
-in the UI renders broken**. The fullcalendar locales are missing too, so any
-non-English locale would fail as well.
-
-`prepare.sh` inserts the missing step into the cloned Dockerfile before building.
-Both repairs are guarded: if upstream changes the line being patched,
-it **fails loudly** rather than quietly producing broken icons again,
-and if upstream fixes it the patch becomes a no-op.
+Since 4.0.0 upstream also publishes `ghcr.io/agendav/agendav`, but calls it
+experimental and builds it only for each release, so PHP, Apache and Debian
+fixes would wait for the next AgenDAV version. Ours is rebuilt every week.
 
 ### Updates
 
 `.github/workflows/agendav-image.yml` builds the image every Monday, checks that
-it serves the login page and icon fonts, and publishes it as
+it serves the login page and calendar app, and publishes it as
 `ghcr.io/p-gentili/agendav:latest`. Watchtower picks it up from there.
 
 - **New AgenDAV versions** arrive as a Renovate pull request that bumps
@@ -200,18 +150,10 @@ Changing it invalidates existing sessions, which only means logging in again.
 
 ### Sessions are files, not database rows
 
-AgenDAV keeps sessions in the database by default, through Symfony's
-`PdoSessionHandler`. Upstream wires that handler with `LOCK_ADVISORY`, and
-SQLite has no advisory locks, so every request dies at `session_start()` with:
-
-```
-DomainException: SQLite does not support advisory locks
-```
-
-The lock mode is hardcoded in `app/services.php` (chosen so the session
-connection cannot collide with Doctrine's transactions) and cannot be
-overridden from configuration, so `settings.template.php` sets
-`session.handler = 'native'` to use PHP file sessions instead.
+AgenDAV keeps sessions in the database by default. On SQLite it does so without
+locking, so parallel requests can overwrite each other's session data.
+`settings.template.php` sets `session.handler = 'native'` to use PHP file
+sessions, which are locked.
 
 Those session files live inside the container, so recreating it — which every
 update does — logs you out. Expect to re-enter your username
@@ -219,9 +161,10 @@ and app token after an upgrade.
 
 ### The database must be owned by www-data
 
-The container runs the migrations as `www-data` when it starts. The image declares no
-default user, so a plain `docker compose exec` would run them as **root**, creating
-`agendav.sqlite` root-owned; Apache's workers can then read the database but
+The container runs the migrations as `www-data` when it starts, and
+`AGENDAV_RUN_MIGRATIONS=0` stops the image's entrypoint from running them as
+root first. The image declares no default user, so a plain `docker compose exec`
+would run them as **root**, creating `agendav.sqlite` root-owned; Apache's workers can then read the database but
 not write it, and every request returns 500. The ownership check in `init.sh`
 inspects the *contents* of `data/` rather than just the directory, so a
 database left root-owned by an earlier run gets corrected on the next run.
